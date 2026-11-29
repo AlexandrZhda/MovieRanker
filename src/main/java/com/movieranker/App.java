@@ -13,15 +13,17 @@ public class App {
             reader.extractDataset();
 
             List<Movie> movies = reader.readMovies();
+            reader.readLinks(movies);
 
             // Display the first five movies
             for (int i = 0; i < 5; i++) {
                 Movie movie = movies.get(i);
 
-                System.out.println(
-                        movie.getTitle() + " (" +
-                        movie.getReleaseYear() + ")"
-                );
+                System.out.println(movie.getTitle() + " (" +
+                        movie.getReleaseYear() + ")");
+                System.out.println("IMDb ID: " + movie.getImdbId());
+                System.out.println("TMDB ID: " + movie.getTmdbId());
+                System.out.println();
             }
 
         } catch (Exception e) {

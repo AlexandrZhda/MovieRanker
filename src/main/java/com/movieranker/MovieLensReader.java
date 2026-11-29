@@ -11,7 +11,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
@@ -163,5 +165,39 @@ public class MovieLensReader {
         System.out.println("Loaded " + movies.size() + " movies!");
 
         return movies;
+    }
+
+    public void readLinks(List<Movie> movies) throws IOException {
+        Map<Integer, Movie> movieMap = new HashMap<>();
+
+        for (Movie movie : movies) {
+            movieMap.put(movie.getMovieLensId(), movie);
+        }
+        Path linksFile = EXTRACT_DIRECTORY
+        .resolve("ml-latest-small")
+        .resolve("links.csv");
+        try (Reader reader = Files.newBufferedReader(
+                linksFile, StandardCharsets.UTF_8);
+            CSVParser csvParser = CSVFormat.DEFAULT.builder()
+                    .setHeader()
+                    .setSkipHeaderRecord(true)
+                    .get()
+                    .parse(reader)) {
+            for (CSVRecord record : csvParser) {
+                int movieId = Integer.parseInt(record.get("movieId"));
+                Movie movie = movieMap.get(movieId);
+                String imdbId = record.get("imdbId");
+                String tmdbId = record.get("tmdbId");
+                if (movie != null) {
+                    if (!imdbId.isEmpty()) {
+                        movie.setImdbId(imdbId);
+                    }
+
+                    if (!tmdbId.isEmpty()) {
+                        movie.setTmdbId(Integer.parseInt(tmdbId));
+                    }
+                }
+            }
+        }
     }
 }

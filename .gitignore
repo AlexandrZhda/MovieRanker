@@ -1,2 +1,5 @@
 target/
 *.class
+
+# Downloaded MovieLens dataset
+data/
