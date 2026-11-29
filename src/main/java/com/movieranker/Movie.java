@@ -1,14 +1,12 @@
 package com.movieranker;
 
-/*
- * Class that will be used to store movies
- */
+// Represents a movie and stores its identification, basic information,
+// MovieLens and TMDB ratings, and combined ranking score.
 public class Movie {
 
     // Movie identification
     private int movieLensId;
     private Integer tmdbId;
-    private String imdbId;
 
     // Movie information
     private String title;
@@ -25,11 +23,10 @@ public class Movie {
     // Final calculated ranking score
     private double combinedScore;
 
-    public Movie(int movieLensId, Integer tmdbId, String imdbId,
+    public Movie(int movieLensId, Integer tmdbId,
                  String title, int releaseYear) {
         this.movieLensId = movieLensId;
         this.tmdbId = tmdbId;
-        this.imdbId = imdbId;
         this.title = title;
         this.releaseYear = releaseYear;
     }
@@ -44,14 +41,6 @@ public class Movie {
 
     public void setTmdbId(Integer tmdbId) {
         this.tmdbId = tmdbId;
-    }
-
-    public String getImdbId() {
-        return imdbId;
-    }
-
-    public void setImdbId(String imdbId) {
-        this.imdbId = imdbId;
     }
 
     public String getTitle() {
