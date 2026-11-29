@@ -16,6 +16,8 @@ public class RankingEngine {
         List<Movie> candidates = new ArrayList<>(movies);
 
         // Exclude movies with fewer than 50 MovieLens ratings
+        // so that the list isn't clogged with unknown movies with a 
+        // very small sample size of votes
         candidates.removeIf(movie ->
                 movie.getMovieLensVoteCount() < 50);
 

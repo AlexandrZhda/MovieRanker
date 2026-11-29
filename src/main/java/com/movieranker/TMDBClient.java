@@ -64,10 +64,16 @@ public class TMDBClient {
     }
 
     // Retrieves a page of highly rated movies from TMDB's Discover API
+    // reason for using the Discover API is to be able to filter movies by
+    // highest ratings and minimum number of votes, so that I'm able to
+    // minimize API requests to TMDB and avoid retrieving movies that with
+    // possibly inflated ratings due to a small number of votes.
     public String discoverMovies(int page)
             throws IOException, InterruptedException {
 
         // Build the URL with filters and sorting options
+        // only using movies with at least 5000 votes to unknown movies with a 
+        // very small sample size of votes
         String url = "https://api.themoviedb.org/3/discover/movie"
                 + "?sort_by=vote_average.desc" // Highest ratings first
                 + "&vote_count.gte=5000"        // At least 5000 votes
