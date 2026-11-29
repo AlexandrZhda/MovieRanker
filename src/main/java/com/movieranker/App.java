@@ -1,6 +1,8 @@
+
 package com.movieranker;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 public class App {
@@ -8,52 +10,106 @@ public class App {
     public static void main(String[] args) {
 
         try {
-            // Create the objects needed to communicate with TMDB
+            // Initialize the MovieLens reader
+            MovieLensReader reader = new MovieLensReader();
+
+            // Download and extract the MovieLens dataset
+            reader.downloadDataset();
+            reader.extractDataset();
+
+            // Read movie information and matching identifiers
+            List<Movie> movieLensMovies = reader.readMovies();
+            reader.readLinks(movieLensMovies);
+            reader.readRatings(movieLensMovies);
+
+            System.out.println("Loaded " +
+                    movieLensMovies.size() + " MovieLens movies.");
+
+            // Create the TMDB API and JSON processing objects
             TMDBClient tmdbClient = new TMDBClient();
             TMDBMovieData tmdbMovieData = new TMDBMovieData();
 
-            // Store all movies retrieved from TMDB
+            // Store movies retrieved from TMDB
             List<Movie> tmdbMovies = new ArrayList<>();
 
-            // Retrieve the first 15 pages of highly rated movies
+            // Retrieve 15 pages of highly rated TMDB movies
             for (int page = 1; page <= 15; page++) {
 
-                // Request one page of movies from TMDB
+                // Request a page of movies from TMDB
                 String response = tmdbClient.discoverMovies(page);
 
                 // Convert the JSON response into Movie objects
                 List<Movie> pageMovies =
                         tmdbMovieData.parseDiscoverMovies(response);
 
-                // Add this page's movies to our full candidate list
+                // Add the movies to our candidate list
                 tmdbMovies.addAll(pageMovies);
 
-                // Display progress
-                System.out.println("Retrieved page " + page
-                        + " (" + tmdbMovies.size() + " movies total)");
+                System.out.println("Retrieved TMDB page " + page);
 
-                // Briefly pause between requests
+                // Briefly pause between API requests
                 if (page < 15) {
                     Thread.sleep(250);
                 }
             }
 
-            // Display the total number of movies retrieved
-            System.out.println("\nTotal TMDB movies: " + tmdbMovies.size());
+            System.out.println("Loaded " +
+                    tmdbMovies.size() + " TMDB candidates.");
 
-            // Display the first five movies
-            System.out.println("\nFirst five results:");
+            // Create the ranking engine
+            RankingEngine rankingEngine = new RankingEngine();
 
-            for (int i = 0; i < Math.min(5, tmdbMovies.size()); i++) {
+            // Select the top 250 MovieLens candidates
+            List<Movie> movieLensCandidates =
+                    rankingEngine.selectMovieLensCandidates(
+                            movieLensMovies
+                    );
 
-                Movie movie = tmdbMovies.get(i);
+            System.out.println("Selected " +
+                    movieLensCandidates.size() +
+                    " MovieLens candidates.");
 
-                System.out.println(movie.getTitle() + " (" +
+            // Merge both candidate lists and calculate combined ratings
+            List<Movie> combinedMovies =
+                    rankingEngine.combineCandidates(
+                            movieLensCandidates,
+                            tmdbMovies
+                    );
+
+            // Sort movies from highest to lowest combined rating
+            combinedMovies.sort(
+                    Comparator.comparingDouble(
+                            Movie::getCombinedScore
+                    ).reversed()
+            );
+
+            // Display the total number of unique candidates
+            System.out.println("\nTotal unique candidates: " +
+                    combinedMovies.size());
+
+            // Display the top 20 movies
+            System.out.println("\nTOP 20 MOVIES:");
+
+            for (int i = 0;
+                    i < Math.min(20, combinedMovies.size());
+                    i++) {
+
+                Movie movie = combinedMovies.get(i);
+
+                System.out.println((i + 1) + ". " +
+                        movie.getTitle() + " (" +
                         movie.getReleaseYear() + ")");
+
+                System.out.println("Combined Score: " +
+                        String.format("%.3f",
+                                movie.getCombinedScore()));
+
+                System.out.println("MovieLens Rating: " +
+                        movie.getMovieLensAverageRating());
+
                 System.out.println("TMDB Rating: " +
                         movie.getTmdbAverageRating());
-                System.out.println("TMDB Votes: " +
-                        movie.getTmdbVoteCount());
+
                 System.out.println();
             }
 
