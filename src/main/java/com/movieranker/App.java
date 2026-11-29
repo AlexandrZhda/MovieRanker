@@ -89,6 +89,12 @@ public class App {
 
             // Display the top 20 movies
             System.out.println("\nTOP 20 MOVIES:");
+            
+            // Create the movie exporter
+            MovieExporter exporter = new MovieExporter();
+
+            // Export the highest-ranked 250 movies to CSV
+            exporter.exportTop250(combinedMovies);
 
             for (int i = 0;
                     i < Math.min(20, combinedMovies.size());
