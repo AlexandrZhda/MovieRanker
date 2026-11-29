@@ -10,6 +10,29 @@ public class App {
     public static void main(String[] args) {
 
         try {
+            // checking argument validity before doing any reading
+
+            // Using 50 MovieLens ratings as the default minimum.
+            int minimumVotes = 50;
+
+            // Allow the user to override the minimum using a command-line argument.
+            if (args.length == 1) {
+                minimumVotes = Integer.parseInt(args[0]);
+            }
+
+            // Make sure the minimum vote count is positive.
+            if (minimumVotes <= 0) {
+                throw new IllegalArgumentException(
+                        "Minimum votes must be greater than zero.");
+            }
+
+            // Reject more than one command-line argument.
+            if (args.length > 1) {
+                throw new IllegalArgumentException(
+                        "Provide at most one argument: minimum votes.");
+            }
+
+
             // Initialize the MovieLens reader
             MovieLensReader reader = new MovieLensReader();
 
@@ -59,11 +82,9 @@ public class App {
             // Create the ranking engine
             RankingEngine rankingEngine = new RankingEngine();
 
-            // Select the top 250 MovieLens candidates
+            //select MovieLens candidates based on the minimum number of votes
             List<Movie> movieLensCandidates =
-                    rankingEngine.selectMovieLensCandidates(
-                            movieLensMovies
-                    );
+                    rankingEngine.selectMovieLensCandidates(movieLensMovies, minimumVotes);
 
             System.out.println("Selected " +
                     movieLensCandidates.size() +
@@ -89,7 +110,7 @@ public class App {
 
             // Display the top 20 movies
             System.out.println("\nTOP 20 MOVIES:");
-            
+
             // Create the movie exporter
             MovieExporter exporter = new MovieExporter();
 
@@ -119,6 +140,8 @@ public class App {
                 System.out.println();
             }
 
+        } catch (IllegalArgumentException e) {
+            System.out.println("Invalid input: " + e.getMessage());
         } catch (Exception e) {
             e.printStackTrace();
         }

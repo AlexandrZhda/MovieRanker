@@ -9,17 +9,18 @@ import java.util.Map;
 
 public class RankingEngine {
 
-    // Selects the highest-rated MovieLens movies for our candidate pool
-    public List<Movie> selectMovieLensCandidates(List<Movie> movies) {
+    public List<Movie> selectMovieLensCandidates(
+        List<Movie> movies, int minimumVotes) {
 
-        // Make a copy so we don't modify the original MovieLens list
+        // Create a separate list so we don't modify the original movie list.
         List<Movie> candidates = new ArrayList<>(movies);
 
-        // Exclude movies with fewer than 50 MovieLens ratings
-        // so that the list isn't clogged with unknown movies with a 
-        // very small sample size of votes
-        candidates.removeIf(movie ->
-                movie.getMovieLensVoteCount() < 50);
+        // Remove movies that don't meet the user's minimum vote requirement.
+        // reasoning for this is to avoid movies with very few votes that may
+        // have inflated ratings (now user can specify threshold for min number of votes)
+        candidates.removeIf(
+                movie -> movie.getMovieLensVoteCount() < minimumVotes
+        );
 
         // Sort from highest to lowest MovieLens rating
         candidates.sort(
