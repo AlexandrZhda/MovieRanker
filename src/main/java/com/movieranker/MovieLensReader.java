@@ -200,4 +200,45 @@ public class MovieLensReader {
             }
         }
     }
+
+    public void readRatings(List<Movie> movies) throws IOException {
+        // stores the sum of ratings for each movie key is movieId
+        Map<Integer, Double> ratingSums = new HashMap<>();
+        // stores the count of ratings for each movie key is movieId
+        Map<Integer, Integer> ratingCounts = new HashMap<>();
+
+        Path ratingsFile = EXTRACT_DIRECTORY
+        .resolve("ml-latest-small")
+        .resolve("ratings.csv");
+        try (Reader reader = Files.newBufferedReader(
+                ratingsFile, StandardCharsets.UTF_8);
+            CSVParser csvParser = CSVFormat.DEFAULT.builder()
+                    .setHeader()
+                    .setSkipHeaderRecord(true)
+                    .get()
+                    .parse(reader)) {
+            for (CSVRecord record : csvParser) {
+                int movieId = Integer.parseInt(record.get("movieId"));
+                double rating = Double.parseDouble(record.get("rating"));
+                
+                // getorDefault gets value for key if it exists, otherwise returns default value (0.0 for sums, 0 for counts)
+                ratingSums.put(movieId,
+                        ratingSums.getOrDefault(movieId, 0.0) + rating);
+
+                ratingCounts.put(movieId,
+                        ratingCounts.getOrDefault(movieId, 0) + 1);
+            }
+        }
+        for (Movie movie : movies) {
+            int movieId = movie.getMovieLensId();
+
+            int count = ratingCounts.getOrDefault(movieId, 0);
+            double sum = ratingSums.getOrDefault(movieId, 0.0);
+
+            if (count > 0) {
+                movie.setMovieLensAverageRating(sum / count);
+                movie.setMovieLensVoteCount(count);
+            }
+        }
+    }
 }
