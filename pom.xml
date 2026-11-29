@@ -32,6 +32,13 @@
             <version>3.8.1</version>
             <scope>test</scope>
         </dependency>
+
+        <!-- Apache Commons CSV: Read MovieLens CSV files -->
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-csv</artifactId>
+            <version>1.14.1</version>
+        </dependency>
     </dependencies>
 
 </project>
