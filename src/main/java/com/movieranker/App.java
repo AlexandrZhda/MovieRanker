@@ -101,7 +101,7 @@ public class App {
             MovieExporter exporter = new MovieExporter();
             exporter.exportTop250(combinedMovies);
 
-            // Display the top 20 movies in the console.
+            // Display the top 20 movies in the console as a preview of the csv
             System.out.println("\nTOP 20 MOVIES:");
 
             for (int i = 0;
