@@ -112,7 +112,7 @@ export TMDB_READ_ACCESS_TOKEN="YOUR_TMDB_READ_ACCESS_TOKEN"
 
 Replace the placeholder with your actual token. These commands only set the variable for the current terminal session, so you will need to set it again when opening a new terminal.
 
-**Important:** Do not share your token or commit it to GitHub.
+**Important:** Do not share your token with anyone else
 
 ### 4. Compile the Project
 
