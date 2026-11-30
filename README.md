@@ -154,6 +154,10 @@ The generated ranking will be saved to `output/top250.csv`.
 - If a movie only has a rating from one source, that rating is used as its combined score.
 - Movies are sorted in descending order by their combined scores.
 
+## Demo
+
+Watch the [MovieRanker Video Walkthrough](https://www.youtube.com/watch?v=qXJ4vhd6GJ4) to see a demo the application in action
+
 ## Roadmap
 
 ### MVP (Version 1.0)
